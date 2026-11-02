@@ -542,16 +542,12 @@ export default function AdminUserEdit() {
                   { value: 'other', label: t('profile.otherDegree') },
                 ]}
               />
-              <Text style={[styles.label, rtlText, { color: colors.text }]}>{t('profile.studyYear')}</Text>
-              <FilterPills
+              <Input
                 compact
+                label={t('profile.studyYear')}
                 value={studyYear}
-                onChange={setStudyYear}
-                allowDeselect
-                items={(['1', '2', '3', '4', '5', '6'] as const).map((value) => ({
-                  value,
-                  label: t(`profile.year${value}`),
-                }))}
+                onChangeText={setStudyYear}
+                placeholder={t('profile.year1')}
               />
             </Card>
           ) : null}

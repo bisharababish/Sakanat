@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useLayout } from '@/src/hooks/useLayout';
 import { radius } from '@/src/theme/colors';
@@ -19,6 +19,10 @@ export function FilterPills<T extends string>({
   allowDeselect,
   compact,
   stretch,
+  /** First item sits on the right in Arabic. */
+  startOnEnd,
+  /** First item stays on the visual right even when the system layout is left to right. */
+  leadOnRight,
 }: {
   value?: T;
   onChange?: (next: T) => void;
@@ -29,6 +33,8 @@ export function FilterPills<T extends string>({
   compact?: boolean;
   /** Equal-width pills in one row (good for 2-option choices). */
   stretch?: boolean;
+  startOnEnd?: boolean;
+  leadOnRight?: boolean;
 }) {
   const { isRtl } = useLayout();
   const colors = useColors();
@@ -39,6 +45,7 @@ export function FilterPills<T extends string>({
         styles.wrap,
         compact && styles.wrapCompact,
         stretch && styles.wrapStretch,
+        ((leadOnRight || (isRtl && startOnEnd)) && !I18nManager.isRTL) ? styles.rowReverse : null,
         { justifyContent: stretch ? 'space-between' : isRtl ? 'flex-end' : 'flex-start' },
       ]}
     >
@@ -73,7 +80,7 @@ export function FilterPills<T extends string>({
                 stretch && styles.labelStretch,
                 { color: on ? colors.white : colors.text },
               ]}
-              numberOfLines={1}
+              numberOfLines={stretch ? 2 : 1}
             >
               {item.label}
             </Text>
@@ -93,6 +100,7 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, maxWidth: '100%' },
   wrapCompact: { gap: 6 },
   wrapStretch: { flexWrap: 'nowrap', width: '100%' },
+  rowReverse: { flexDirection: 'row-reverse' },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

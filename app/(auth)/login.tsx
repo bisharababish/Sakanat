@@ -95,6 +95,7 @@ export default function LoginScreen() {
           textContentType="emailAddress"
           ltr
           soft
+          wrap
         />
         <Input
           label={t('common.password')}

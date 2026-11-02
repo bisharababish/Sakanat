@@ -32,6 +32,23 @@ export function localizedDescription(
     : item.description_en || item.description_ar;
 }
 
+export function studyYearLabel(value: string | null | undefined, t: TFunction) {
+  const year = String(value ?? '').trim();
+  if (!year) return '';
+  if (/^[1-6]$/.test(year)) {
+    const key = `profile.year${year}`;
+    const label = t(key);
+    if (label !== key) return label;
+  }
+  return year;
+}
+
+export function peopleCountLabel(count: number, t: TFunction) {
+  if (count === 1) return t('booking.onePerson');
+  if (count === 2) return t('booking.twoPeople');
+  return t('booking.people', { count });
+}
+
 export function localizedPair(ar?: string | null, en?: string | null, lang?: string) {
   const arabic = (lang ?? '').startsWith('ar');
   const a = (ar ?? '').trim();

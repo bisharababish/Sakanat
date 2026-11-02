@@ -214,7 +214,7 @@ export default function RegisterScreen() {
         <AuthHeading
           dense
           title={t('auth.registerTitle')}
-          hint={step === 1 ? t('auth.registerHint') : t('auth.registerStep2')}
+          hint={step === 1 ? t('auth.registerHint') : undefined}
         />
         {step === 1 ? (
           <>
@@ -224,6 +224,7 @@ export default function RegisterScreen() {
                 <FilterPills
                   compact
                   stretch
+                  leadOnRight
                   value={kind}
                   onChange={pickKind}
                   items={[
@@ -231,6 +232,9 @@ export default function RegisterScreen() {
                     { value: 'renter', label: t('auth.accountRenter') },
                   ]}
                 />
+                <Text style={[styles.roleHint, rtlText, { color: colors.textMuted }]}>
+                  {isStudent ? t('auth.studentHint') : t('auth.renterHint')}
+                </Text>
               </View>
               <View style={styles.pickerBlock}>
                 <Text style={[styles.label, rtlText, { color: colors.text }]}>{t('profile.gender')}</Text>
@@ -246,9 +250,6 @@ export default function RegisterScreen() {
                 />
               </View>
             </View>
-            <Text style={[styles.roleHint, rtlText, { color: colors.textMuted }]} numberOfLines={2}>
-              {isStudent ? t('auth.studentHint') : t('auth.renterHint')}
-            </Text>
             <NameField
               compact
               label={t('common.nameEn')}
@@ -296,6 +297,7 @@ export default function RegisterScreen() {
           </>
         ) : (
           <>
+            <Text style={[styles.roleHint, rtlText, { color: colors.textMuted }]}>{t('auth.registerStep2')}</Text>
             <Input
               compact
               label={isStudent ? t('auth.studentEmail') : t('common.email')}
@@ -312,6 +314,7 @@ export default function RegisterScreen() {
               ltr
               hint={isStudent ? studentEmailHint : t('auth.renterEmailHint')}
               soft
+              wrap
             />
             <Input compact label={t('common.password')} value={password} onChangeText={setPassword} secureTextEntry ltr soft />
             <Input

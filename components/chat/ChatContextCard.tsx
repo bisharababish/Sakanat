@@ -6,7 +6,7 @@ import { majorLabel } from '@/src/data/majors';
 import { useCatalog } from '@/src/hooks/useCatalog';
 import { useLayout } from '@/src/hooks/useLayout';
 import { useToday } from '@/src/hooks/useToday';
-import { ageLabel, formatIls, localizedName, localizedTitle } from '@/src/lib/format';
+import { ageLabel, formatIls, localizedName, localizedTitle, studyYearLabel } from '@/src/lib/format';
 import { listingPlaceLine } from '@/src/lib/listingPlace';
 import { displayName } from '@/src/lib/name';
 import { seekerRoleLabel } from '@/src/lib/seeker';
@@ -60,7 +60,7 @@ export function ChatContextCard({
         ageLabel(student.date_of_birth, t, today),
         uni,
         student.major ? majorLabel(student.major, lang) : '',
-        student.study_year ? t(`profile.year${student.study_year}`) : '',
+        studyYearLabel(student.study_year, t),
       ]
         .filter((item) => item && !String(item).startsWith('profile.year'))
         .join(' · ')

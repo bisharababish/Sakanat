@@ -22,7 +22,13 @@ export default function GuestAccount() {
   return (
     <Screen onRefresh={() => void refresh()} refreshing={refreshing}>
       <ProfileEnter scene="guest">
-        <TabPageHeader kicker={t('appName')} title={t('guest.accountTitle')} hint={t('guest.accountBody')} />
+        <TabPageHeader
+          kicker={t('appName')}
+          title={t('guest.accountTitle')}
+          hint={t('guest.accountBody')}
+          titleLines={0}
+          hintLines={0}
+        />
         <View style={styles.actions}>
           <Button title={t('auth.login')} onPress={openLogin} pill />
           <Button title={t('auth.register')} variant="secondary" onPress={openRegister} pill />

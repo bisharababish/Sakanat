@@ -36,7 +36,7 @@ import { deleteOwnAccount } from '@/src/lib/moderation';
 import { listingDistanceKm } from '@/src/lib/distance';
 import { LISTING_PAGE_SIZE } from '@/src/lib/page';
 import { verifiedTotpFactor } from '@/src/lib/mfa';
-import { ageLabel, localizedName } from '@/src/lib/format';
+import { ageLabel, localizedName, studyYearLabel } from '@/src/lib/format';
 import { alert } from '@/src/lib/notice';
 import { cleanName, displayName, isValidArabicName, isValidEnglishName, namesFromProfile } from '@/src/lib/name';
 import { formatEmailDomains, studentEmailError } from '@/src/lib/eduEmail';
@@ -452,17 +452,6 @@ export default function StudentProfileScreen() {
           : localizedName(item, i18n.language),
       })),
     [universities, i18n.language],
-  );
-  const yearOptions = useMemo(
-    () => [
-      { value: '1', label: t('profile.year1') },
-      { value: '2', label: t('profile.year2') },
-      { value: '3', label: t('profile.year3') },
-      { value: '4', label: t('profile.year4') },
-      { value: '5', label: t('profile.year5') },
-      { value: '6', label: t('profile.year6') },
-    ],
-    [t],
   );
   const degreeOptions = useMemo(
     () => [
@@ -967,7 +956,7 @@ export default function StudentProfileScreen() {
     ...(ageLabel(birthDate, t, today) ? [{ icon: 'hourglass-outline' as const, text: ageLabel(birthDate, t, today) }] : []),
     ...(isStudent && majorName ? [{ icon: 'school' as const, text: majorName }] : []),
     ...(isStudent && studyYear
-      ? [{ icon: 'book-outline' as const, text: yearOptions.find((item) => item.value === studyYear)?.label ?? '' }]
+      ? [{ icon: 'book-outline' as const, text: studyYearLabel(studyYear, t) }]
       : []),
     ...((cityName || (isStudent && universityName))
       ? [{ icon: 'location' as const, text: [isStudent ? universityName : '', cityName].filter(Boolean).join(' · ') }]
@@ -1250,14 +1239,12 @@ export default function StudentProfileScreen() {
                   onChange={setDegreeLevel}
                   clearable
                 />
-                <Select
-                  dense
+                <Input
+                  compact
                   label={t('profile.studyYear')}
                   value={studyYear}
-                  placeholder={t('common.select')}
-                  options={yearOptions}
-                  onChange={setStudyYear}
-                  clearable
+                  onChangeText={setStudyYear}
+                  placeholder={t('profile.studyYearPlaceholder')}
                 />
               </View>
             </Card>
@@ -1287,7 +1274,7 @@ export default function StudentProfileScreen() {
                 ? [
                     {
                       icon: 'calendar-outline' as const,
-                      text: yearOptions.find((item) => item.value === studyYear)?.label ?? '',
+                      text: studyYearLabel(studyYear, t),
                     },
                   ]
                 : []),

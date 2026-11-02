@@ -47,15 +47,14 @@ export function OwnerSeenCard({
   const { t } = useTranslation();
   const { rtlText, row, isRtl } = useLayout();
   const colors = useColors();
-  const [open, setOpen] = useState(false);
-  const preview = lines.slice(0, 3);
-  const shown = open ? lines : preview;
-  const canExpand = lines.length > 3 || Boolean(bio?.trim());
+  const [open, setOpen] = useState(true);
+  const shown = lines;
+  const canExpand = Boolean(bio?.trim());
 
   return (
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Pressable onPress={() => canExpand && setOpen((value) => !value)} style={[styles.head, row]}>
-        <Text style={[styles.kicker, rtlText, { color: colors.primary }]} numberOfLines={1}>
+      <Pressable onPress={() => canExpand && setOpen((value) => !value)} style={styles.head}>
+        <Text style={[styles.kicker, { color: colors.primary, textAlign: isRtl ? 'right' : 'left', writingDirection: isRtl ? 'rtl' : 'ltr' }]}>
           {title}
         </Text>
         {canExpand ? (
@@ -93,20 +92,15 @@ export function OwnerSeenCard({
           {shown.map((item) => (
             <View key={`${item.icon}-${item.text}`} style={[styles.chip, row, { backgroundColor: colors.primarySoft }]}>
               <Ionicons name={item.icon} size={11} color={colors.primary} />
-              <Text style={[styles.chipText, { color: colors.text }]} numberOfLines={1}>
+              <Text style={[styles.chipText, { color: colors.text }]}>
                 {item.text}
               </Text>
             </View>
           ))}
-          {!open && canExpand && lines.length > preview.length ? (
-            <Pressable onPress={() => setOpen(true)} style={[styles.chip, row, { backgroundColor: colors.surfaceMuted }]}>
-              <Text style={[styles.chipText, { color: colors.textMuted }]}>+{lines.length - preview.length}</Text>
-            </Pressable>
-          ) : null}
         </View>
       ) : null}
       {open && bio?.trim() ? (
-        <Text style={[styles.bio, rtlText, { color: colors.textMuted }]} numberOfLines={4}>
+        <Text style={[styles.bio, rtlText, { color: colors.textMuted }]}>
           {bio.trim()}
         </Text>
       ) : null}
@@ -123,8 +117,8 @@ const styles = StyleSheet.create({
     gap: 6,
     borderWidth: 1,
   },
-  head: { alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  kicker: { flex: 1, fontSize: 11, fontWeight: '800', fontFamily: 'Cairo_800ExtraBold' },
+  head: { alignItems: 'stretch', gap: 4 },
+  kicker: { fontSize: 13, lineHeight: 20, fontWeight: '800', fontFamily: 'Cairo_800ExtraBold' },
   person: { alignItems: 'center', gap: 8 },
   personCopy: { flex: 1, minWidth: 0, gap: 4 },
   avatar: {

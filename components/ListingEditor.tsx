@@ -352,11 +352,31 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
     }
   };
 
+  const updatePrice = async () => {
+    if (!apartment || !profile) return;
+    if (!gateOwnerWrite()) return;
+    const next = Number(price);
+    if (!Number.isFinite(next) || next <= 0) {
+      alert(t('common.error'), t('owner.priceInvalid'));
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.from('apartments').update({ price_month: next }).eq('id', apartment.id);
+      if (error) throw error;
+      alert(t('common.done'), t('owner.priceUpdated'));
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : '';
+      alert(t('common.error'), listingGateMessage(raw, t) || raw);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const qualityMessage = (issues: ListingQualityIssue[]) =>
     issues
       .map((issue) => {
         if (issue === 'photos') return t('owner.qualityPhotos', { count: LISTING_MIN_PHOTOS });
-        if (issue === 'description') return t('owner.qualityDescription');
         if (issue === 'amenities') return t('owner.qualityAmenities');
         if (issue === 'campus') return t('owner.qualityCampus');
         if (issue === 'place') return t('owner.qualityPlace');
@@ -433,7 +453,7 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
       title_ar: titleAr.trim(),
       title_en: (titleEn || titleAr).trim(),
       description_ar: descAr.trim(),
-      description_en: (descEn || descAr).trim(),
+      description_en: descEn.trim(),
       price_month: Number(price),
       rooms: Number(rooms) || 1,
       bathrooms: Number(baths) || 1,
@@ -645,8 +665,8 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
         <SectionHead icon="create-outline" title={t('owner.basicsTitle')} />
         <Input compact label={t('owner.titleAr')} value={titleAr} onChangeText={setTitleAr} />
         <Input compact label={t('owner.titleEn')} value={titleEn} onChangeText={setTitleEn} />
-        <Input compact label={t('owner.descAr')} value={descAr} onChangeText={setDescAr} multiline />
-        <Input compact label={t('owner.descEn')} value={descEn} onChangeText={setDescEn} multiline />
+        <Input compact label={t('owner.descAr')} value={descAr} onChangeText={setDescAr} multiline hint={t('owner.descHint')} />
+        <Input compact label={t('owner.descEn')} value={descEn} onChangeText={setDescEn} multiline hint={t('owner.descHint')} />
       </Card>
 
       <Card compact>
@@ -819,7 +839,10 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
 
       <Card compact>
         <SectionHead icon="cash-outline" title={t('offer.rentTitle')} />
-        <Input compact label={t('common.price')} value={price} onChangeText={setPrice} keyboardType="numeric" />
+        <Input compact label={t('common.price')} value={price} onChangeText={setPrice} keyboardType="numeric" hint={apartment ? t('owner.priceHint') : undefined} />
+        {apartment && !asAdmin ? (
+          <Button title={t('owner.updatePrice')} variant="secondary" compact pill loading={loading} onPress={() => void updatePrice()} />
+        ) : null}
         <Input
           compact
           label={t('offer.depositLabel')}
@@ -839,7 +862,7 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
           value={offer.minStay}
           onChange={(minStay) => setOffer((current) => ({ ...current, minStay }))}
           allowDeselect
-          items={['1', '3', '6', '12'].map((value) => ({ value, label: t('offer.minStay', { count: value }) }))}
+          items={['1', '3', '6', '9', '12'].map((value) => ({ value, label: t('offer.minStay', { count: value }) }))}
         />
         <Input
           compact
@@ -895,7 +918,6 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
           value={houseRulesAr}
           onChangeText={setHouseRulesAr}
           multiline
-          maxLength={800}
           hint={t('owner.houseRulesHint')}
         />
         <Input
@@ -904,7 +926,7 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
           value={houseRulesEn}
           onChangeText={setHouseRulesEn}
           multiline
-          maxLength={800}
+          hint={t('owner.descHint')}
         />
         <Input
           compact
@@ -912,7 +934,6 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
           value={checkInAr}
           onChangeText={setCheckInAr}
           multiline
-          maxLength={600}
           hint={t('owner.checkInHint')}
         />
         <Input
@@ -921,7 +942,7 @@ export function ListingEditor({ apartment, asAdmin, ownerId, focus }: Props) {
           value={checkInEn}
           onChangeText={setCheckInEn}
           multiline
-          maxLength={600}
+          hint={t('owner.descHint')}
         />
         {buildingName.trim() && (buildingUnitCount > 1 || apartment) ? (
           <Button

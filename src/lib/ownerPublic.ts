@@ -145,6 +145,7 @@ export function ownerPublicLines(
     whatsappDisplay?: string;
     showContact?: boolean;
     buildings?: string[];
+    places?: string[];
   },
 ): Line[] {
   const lines: Line[] = [];
@@ -152,6 +153,9 @@ export function ownerPublicLines(
   const age = ageLabel(owner?.date_of_birth, t, opts?.today);
   if (age) lines.push({ icon: 'hourglass-outline', text: age });
   if (opts?.cityName) lines.push({ icon: 'location-outline', text: opts.cityName });
+  for (const place of opts?.places ?? []) {
+    if (place) lines.push({ icon: 'navigate-outline', text: place });
+  }
   const langs = spokenLanguageLabels(owner?.spoken_languages, t);
   if (langs.length) lines.push({ icon: 'chatbubbles-outline', text: langs.join(' · ') });
   if (opts?.buildings?.length) {

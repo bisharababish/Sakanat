@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -22,7 +22,7 @@ import { useLiveReload } from '@/src/hooks/useLiveReload';
 import { useToday } from '@/src/hooks/useToday';
 import { useAuth } from '@/src/lib/auth';
 import { openListingChat } from '@/src/lib/chat';
-import { currentStudentStay } from '@/src/lib/booking';
+import { currentStudentStay, isCardPayment } from '@/src/lib/booking';
 import { formatStayRange, localizedPair, localizedTitle } from '@/src/lib/format';
 import { notifyUser } from '@/src/lib/push';
 import { submitAppReport } from '@/src/lib/reports';
@@ -41,6 +41,8 @@ import { useColors } from '@/src/theme/ThemeProvider';
 import type { Apartment, ApartmentReview, Booking, BookingStatus } from '@/src/types/database';
 
 type Filter = 'all' | BookingStatus;
+
+const finishedReviews = new Set<string>();
 
 export default function StudentBookings() {
   const { t, i18n } = useTranslation();
@@ -67,6 +69,7 @@ export default function StudentBookings() {
   const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({});
   const [viewer, setViewer] = useState<{ photos: string[]; index: number } | null>(null);
   const [loadError, setLoadError] = useState('');
+  const reviewOpened = useRef('');
 
   const load = useCallback(async () => {
     if (!profile) return;
@@ -115,11 +118,15 @@ export default function StudentBookings() {
       setFilter(target.status);
       setPage(0);
     }
-    if (target && canReviewStay(target) && !reviewByBooking[target.id]) {
+    if (!review || !target || reviewOpened.current === id || finishedReviews.has(id)) return;
+    if (canReviewStay(target) && !reviewByBooking[target.id]) {
+      reviewOpened.current = id;
       setReviewing(target);
       setReviewStars(5);
       setReviewNote('');
       setReviewError('');
+    } else if (reviewByBooking[target.id]) {
+      reviewOpened.current = id;
     }
   }, [bookings, focus, review, reviewByBooking]);
 
@@ -323,6 +330,7 @@ export default function StudentBookings() {
     setReviewBusy(true);
     setReviewError('');
     const apartmentId = reviewing.apartment_id;
+    const bookingId = reviewing.id;
     try {
       await submitApartmentReview({
         booking: reviewing,
@@ -332,8 +340,11 @@ export default function StudentBookings() {
         note: reviewNote,
         existingId: reviewByBooking[reviewing.id]?.id,
       });
+      finishedReviews.add(bookingId);
+      reviewOpened.current = bookingId;
       closeReview();
       await load();
+      if (review) router.setParams({ review: undefined });
       alert(t('review.postedTitle'), t('review.postedBody'), [
         { text: t('common.done'), style: 'cancel' },
         {
@@ -393,7 +404,7 @@ export default function StudentBookings() {
             .join('\n\n')
         : '';
     const unpaidVisa =
-      (booking.payment_method === 'visa' || booking.payment_method === 'pay_now') &&
+      isCardPayment(booking.payment_method) &&
       booking.payment_status === 'unpaid' &&
       booking.status !== 'cancelled';
     const reviewable = canReviewStay(booking);
@@ -671,7 +682,9 @@ export default function StudentBookings() {
         pageSize={BOOKING_PAGE_SIZE}
         onPage={setPage}
       />
-      ) : null}      <ReviewForm
+      ) : null}
+      </ProfileEnter>
+      <ReviewForm
         visible={Boolean(reviewing)}
         title={
           reviewing?.apartments
@@ -710,7 +723,6 @@ export default function StudentBookings() {
           setNote('');
         }}
       />
-      </ProfileEnter>
     </Screen>
     <PhotoViewer
       photos={viewer?.photos ?? []}

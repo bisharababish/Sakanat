@@ -24,10 +24,10 @@ export function listingStayPayload(
   const arIn = checkInAr.trim();
   const enIn = checkInEn.trim();
   return {
-    house_rules_ar: arRules || enRules || null,
-    house_rules_en: enRules || arRules || null,
-    check_in_notes_ar: arIn || enIn || null,
-    check_in_notes_en: enIn || arIn || null,
+    house_rules_ar: arRules || null,
+    house_rules_en: enRules || null,
+    check_in_notes_ar: arIn || null,
+    check_in_notes_en: enIn || null,
   };
 }
 

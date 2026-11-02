@@ -15,7 +15,7 @@ import { useModalSafeArea } from '@/src/hooks/useModalSafeArea';
 import { useToday } from '@/src/hooks/useToday';
 import { useAuth } from '@/src/lib/auth';
 import { majorLabel } from '@/src/data/majors';
-import { ageLabel, localizedName } from '@/src/lib/format';
+import { ageLabel, localizedName, studyYearLabel } from '@/src/lib/format';
 import { displayName } from '@/src/lib/name';
 import { canShowOwnerContact, canShowSeekerContact, shouldShareEmergency } from '@/src/lib/privacy';
 import { seekerRoleLabel } from '@/src/lib/seeker';
@@ -233,9 +233,7 @@ export function ChatPeerSheet({
         : false
     : false;
 
-  const yearKey = peer?.study_year;
-  const yearLabel =
-    yearKey && /^[1-6]$/.test(yearKey) ? t(`profile.year${yearKey}` as 'profile.year1') : '';
+  const yearLabel = studyYearLabel(peer?.study_year, t);
   const degree =
     peer?.degree_level === 'bachelor'
       ? t('profile.bachelor')

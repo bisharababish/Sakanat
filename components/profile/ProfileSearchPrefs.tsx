@@ -6,7 +6,9 @@ import { SectionHead } from '@/components/profile/SectionHead';
 import { Card } from '@/components/ui/Card';
 import { DateField } from '@/components/ui/DateField';
 import { FilterPills } from '@/components/ui/FilterPills';
+import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { peopleCountLabel } from '@/src/lib/format';
 import { useLayout } from '@/src/hooks/useLayout';
 import { alert } from '@/src/lib/notice';
 import { supabase } from '@/src/lib/supabase';
@@ -14,8 +16,7 @@ import { spacing } from '@/src/theme/colors';
 import { useColors } from '@/src/theme/ThemeProvider';
 import type { GenderPolicy, Profile } from '@/src/types/database';
 
-const PRICE_OPTIONS = ['400', '600', '800', '1000', '1200', '1500', '2000', '2500', '3000'];
-const LEASE_MONTHS = [1, 2, 3, 4, 6, 12];
+const LEASE_MONTHS = [1, 2, 3, 4, 6, 9, 12];
 
 type Props = {
   profile: Profile;
@@ -66,20 +67,23 @@ export function ProfileSearchPrefs({ profile, onSaved }: Props) {
           <Text style={[styles.hint, rtlText, { color: colors.textMuted }]}>{t('profile.prefsIntro')}</Text>
         </View>
 
-        <Select
+        <Input
           label={t('profile.budgetMax')}
           value={budget}
-          placeholder={t('common.select')}
-          options={[
-            { value: '', label: t('profile.prefAny') },
-            ...PRICE_OPTIONS.map((value) => ({ value, label: `₪${value}` })),
-          ]}
-          onChange={(next) => {
-            const prev = budget;
-            setBudget(next);
-            void persist({ pref_budget_max: next ? Number(next) : null }, () => setBudget(prev));
+          onChangeText={(next) => setBudget(next.replace(/[^\d]/g, '').slice(0, 6))}
+          keyboardType="number-pad"
+          placeholder={t('profile.budgetPlaceholder')}
+          hint={t('search.maxPriceHint')}
+          ltr
+          onBlur={() => {
+            const prev = profile.pref_budget_max != null ? String(Math.round(Number(profile.pref_budget_max))) : '';
+            if (budget === prev) return;
+            if (budget && !Number.isFinite(Number(budget))) {
+              setBudget(prev);
+              return;
+            }
+            void persist({ pref_budget_max: budget ? Number(budget) : null }, () => setBudget(prev));
           }}
-          clearable
         />
 
         {profile.role === 'student' ? (
@@ -120,10 +124,11 @@ export function ProfileSearchPrefs({ profile, onSaved }: Props) {
             placeholder={t('common.select')}
             options={[
               { value: '', label: t('profile.prefAny') },
-              { value: '1', label: t('booking.onePerson') },
-              { value: '2', label: t('booking.people', { count: 2 }) },
-              { value: '3', label: t('booking.people', { count: 3 }) },
-              { value: '4', label: t('booking.people', { count: 4 }) },
+              { value: '1', label: peopleCountLabel(1, t) },
+              { value: '2', label: peopleCountLabel(2, t) },
+              { value: '3', label: peopleCountLabel(3, t) },
+              { value: '4', label: peopleCountLabel(4, t) },
+              { value: '5', label: peopleCountLabel(5, t) },
             ]}
             onChange={(next) => {
               const prev = occupants;

@@ -46,7 +46,7 @@ export function AuthHeading({
       {hint ? (
         <Text
           style={[styles.hint, compact && styles.hintCompact, dense && styles.hintDense, rtlText, { color: colors.textMuted }]}
-          numberOfLines={dense ? 2 : undefined}
+          numberOfLines={dense ? 4 : undefined}
         >
           {hint}
         </Text>
@@ -73,10 +73,11 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontFamily: 'Cairo_800ExtraBold',
     textAlign: 'center',
-    lineHeight: 34,
+    lineHeight: 40,
+    paddingVertical: 2,
   },
-  titleCompact: { fontSize: 22, lineHeight: 28 },
-  titleDense: { fontSize: 20, lineHeight: 26 },
+  titleCompact: { fontSize: 22, lineHeight: 32 },
+  titleDense: { fontSize: 22, lineHeight: 46, paddingVertical: 6 },
   hint: {
     fontSize: 14,
     fontFamily: 'Cairo_400Regular',

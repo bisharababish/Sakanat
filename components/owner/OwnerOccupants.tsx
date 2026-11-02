@@ -10,7 +10,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useToday } from '@/src/hooks/useToday';
 import { useLayout } from '@/src/hooks/useLayout';
 import { useLiveReload } from '@/src/hooks/useLiveReload';
-import { bookingStatusLabel, bookingTone, formatStayRange, localizedTitle } from '@/src/lib/format';
+import { bookingStatusLabel, bookingTone, formatStayRange, localizedTitle, peopleCountLabel } from '@/src/lib/format';
 import {
   floorLabel,
   listingPlaceLine,
@@ -209,7 +209,7 @@ export function OwnerOccupants({
                                 {stay.name || t('chat.unknownPerson')}
                               </Text>
                               <Text style={[styles.meta, rtlText, { color: colors.textMuted }]} numberOfLines={1}>
-                                {t('booking.people', { count: stay.occupants })}
+                                {peopleCountLabel(stay.occupants, t)}
                                 {' · '}
                                 {formatStayRange(stay.startDate, stay.months, i18n.language)}
                               </Text>

@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
   heroCopy: { flex: 1, minWidth: 0, gap: 2 },
   heroName: { fontSize: 15, fontWeight: '800', fontFamily: 'Cairo_800ExtraBold' },
   heroRole: { fontSize: 11, fontWeight: '700', fontFamily: 'Cairo_700Bold' },
-  heroMeta: { fontSize: 11, fontFamily: 'Cairo_400Regular' },
+  heroMeta: { fontSize: 11, fontFamily: 'Cairo_400Regular', lineHeight: 18 },
   heroLink: { fontSize: 12, fontWeight: '800', fontFamily: 'Cairo_800ExtraBold', marginTop: 2 },
   guestCard: {
     borderRadius: radius.md,
@@ -890,7 +890,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     gap: 8,
   },
-  guestName: { fontSize: 16, fontWeight: '800', fontFamily: 'Cairo_800ExtraBold' },
+  guestName: { fontSize: 16, fontWeight: '800', fontFamily: 'Cairo_800ExtraBold', lineHeight: 28 },
   section: { fontSize: 12, fontWeight: '800', fontFamily: 'Cairo_700Bold', marginTop: 2 },
   card: {
     borderRadius: radius.md,

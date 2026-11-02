@@ -3,7 +3,7 @@ export type PublicSignupRole = 'student' | 'renter';
 export type OwnerStatus = 'pending' | 'approved' | 'rejected';
 export type ListingStatus = 'pending' | 'approved' | 'rejected' | 'hidden';
 export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
-export type PaymentMethod = 'cash' | 'check' | 'visa' | 'pay_now' | 'pay_later';
+export type PaymentMethod = 'cash' | 'check' | 'visa' | 'pay_now' | 'pay_later' | 'apple_pay' | 'jawwal_pay' | 'debit';
 export type PaymentStatus = 'unpaid' | 'paid';
 export type GenderPolicy = 'any' | 'female' | 'male';
 export type PersonGender = 'female' | 'male';
@@ -110,6 +110,7 @@ export type Profile = {
   pref_gender_policy?: GenderPolicy | null;
   pref_move_in?: string | null;
   pref_occupants?: number | null;
+  payout_visa_last4?: string | null;
   notify_booking?: boolean;
   notify_chat?: boolean;
   notify_listing?: boolean;

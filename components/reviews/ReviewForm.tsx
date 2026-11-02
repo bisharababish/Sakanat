@@ -54,7 +54,7 @@ export function ReviewForm({
     onClose();
   };
 
-  const edgeBack = useEdgeBack(visible, close);
+  const edgeBack = useEdgeBack(visible && !loading, close);
 
   const submit = () => {
     Keyboard.dismiss();

@@ -15,6 +15,8 @@ import { ProfileSafetyFields } from '@/components/profile/ProfileSafetyFields';
 import { ProfileSecurity } from '@/components/profile/ProfileSecurity';
 import { ProfileSettingsFields } from '@/components/profile/ProfileSettingsFields';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
 import { PhotoViewer } from '@/components/ui/PhotoViewer';
 import { Screen } from '@/components/ui/Screen';
 import { useCatalog } from '@/src/hooks/useCatalog';
@@ -42,6 +44,7 @@ import {
   sanitizeNationalId,
 } from '@/src/lib/trust';
 import {
+  listingPlaceLine,
   loadOwnerOccupancy,
   occupancyTotals,
   type OccupancyBuilding,
@@ -165,6 +168,7 @@ export default function OwnerProfile() {
   const [emergencyLocal, setEmergencyLocal] = useState('');
   const [listingCount, setListingCount] = useState(0);
   const [occupancy, setOccupancy] = useState<OccupancyBuilding[]>([]);
+  const [visaLast4, setVisaLast4] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState(false);
@@ -313,6 +317,24 @@ export default function OwnerProfile() {
     () => cities.map((city) => ({ value: city.id, label: localizedName(city, i18n.language) })),
     [cities, i18n.language],
   );
+  useEffect(() => {
+    setVisaLast4(profile?.payout_visa_last4 ?? '');
+  }, [profile?.payout_visa_last4]);
+
+  const housingPlaces = useMemo(() => {
+    const seen = new Set<string>();
+    const next: string[] = [];
+    for (const building of occupancy) {
+      for (const unit of building.units) {
+        const line = listingPlaceLine(unit.apartment, t);
+        if (!line || seen.has(line)) continue;
+        seen.add(line);
+        next.push(`${t('owner.housingLocation')}: ${line}`);
+      }
+    }
+    return next;
+  }, [occupancy, t]);
+
   const cityName = useMemo(
     () => localizedName(cities.find((item) => item.id === cityId), i18n.language),
     [cities, cityId, i18n.language],
@@ -504,6 +526,11 @@ export default function OwnerProfile() {
         fieldError(t('phone.invalid'), 'phone');
         return;
       }
+      const visaDigits = visaLast4.replace(/\D/g, '');
+      if (visaLast4.trim() && visaDigits.length !== 4) {
+        alert(t('common.error'), t('owner.ownerVisaInvalid'));
+        return;
+      }
       if (waLocal.trim() && !cleanWhatsapp) {
         fieldError(t('phone.invalid'), 'whatsapp');
         return;
@@ -551,6 +578,7 @@ export default function OwnerProfile() {
           city_id: cityId || null,
           bio: bio.trim() || null,
           spoken_languages: spokenLanguages,
+          payout_visa_last4: visaLast4.replace(/\D/g, '').slice(0, 4) || null,
           national_id_number: sanitizeNationalId(nationalId) || null,
           national_id_expires_at: nationalExpiresAt || null,
           emergency_name: emergencyName.trim() || null,
@@ -824,6 +852,17 @@ export default function OwnerProfile() {
             spokenLanguages={spokenLanguages}
             onSpokenLanguages={setSpokenLanguages}
           />
+          <Card>
+            <Input
+              label={t('owner.ownerVisaTitle')}
+              value={visaLast4}
+              onChangeText={(next) => setVisaLast4(next.replace(/\D/g, '').slice(0, 4))}
+              keyboardType="number-pad"
+              placeholder="1234"
+              hint={t('owner.ownerVisaHint')}
+              ltr
+            />
+          </Card>
           <OwnerSeenCard
             title={t('profile.studentSeesOwner')}
             name={
@@ -860,6 +899,7 @@ export default function OwnerProfile() {
                 whatsappDisplay: waLocal.trim() ? `${regionPrefix(waRegion)} ${waLocal}` : '',
                 showContact: true,
                 buildings: occupancy.map((item) => item.name),
+                places: housingPlaces,
               },
             )}
           />

@@ -216,7 +216,12 @@ export function ApartmentView({
     offer.condition ? [t('offer.conditionLabel'), t(`offer.condition.${offer.condition}`)] : null,
     offer.availableFrom ? [t('offer.availableLabel'), offer.availableFrom] : null,
     offer.minStay ? [t('offer.minStayLabel'), t('offer.minStay', { count: offer.minStay })] : null,
-    offer.occupants ? [t('offer.occupantsLabel'), offer.occupants] : null,
+    offer.occupants
+      ? [
+          t('offer.occupantsLabel'),
+          Number(offer.occupants) === 2 ? t('offer.occupantsTwo') : t('offer.occupants', { count: offer.occupants }),
+        ]
+      : null,
   ].filter((row): row is [string, string] => row != null);
   const billRows = [
     offer.water ? [t('offer.water'), t(`offer.billMode.${offer.water}`)] : null,

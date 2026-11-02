@@ -140,7 +140,7 @@ export function ProfileHero({
             {name}
           </Text>
           {email ? (
-            <Text style={[styles.heroEmail, { textAlign, writingDirection }]} numberOfLines={1}>
+            <Text style={[styles.heroEmail, { textAlign, writingDirection }]}>
               {email}
             </Text>
           ) : null}

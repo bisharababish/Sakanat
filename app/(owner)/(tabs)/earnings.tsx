@@ -18,7 +18,7 @@ import { usePaged } from '@/src/hooks/usePaged';
 import { useLiveReload } from '@/src/hooks/useLiveReload';
 import { useAuth } from '@/src/lib/auth';
 import { paymentBucket, paymentI18nKey } from '@/src/lib/booking';
-import { bookingStatusLabel, formatBookingDate, formatIls, localizedTitle } from '@/src/lib/format';
+import { bookingStatusLabel, formatBookingDate, formatIls, localizedTitle, peopleCountLabel } from '@/src/lib/format';
 import { buildingKey, listingPlaceLine, uniqueBuildings } from '@/src/lib/listingPlace';
 import { exportOwnerEarningsCsv } from '@/src/lib/dataExport';
 import { alert } from '@/src/lib/notice';
@@ -523,7 +523,7 @@ export default function OwnerEarnings() {
                       listingPlaceLine(booking.apartments, t),
                       student,
                       formatBookingDate(booking.start_date, i18n.language),
-                      people === 1 ? t('booking.onePerson') : t('booking.people', { count: people }),
+                      peopleCountLabel(people, t),
                       t(paymentI18nKey(booking.payment_method)),
                     ]
                       .filter(Boolean)
@@ -636,7 +636,7 @@ function Metric({
       <View style={[styles.metricIcon, { backgroundColor: warn ? colors.dangerSoft : colors.primarySoft }]}>
         <Ionicons name={icon} size={16} color={warn ? colors.danger : colors.primary} />
       </View>
-      <Text style={[styles.metricLabel, rtlText, { color: colors.textMuted }]} numberOfLines={1}>
+      <Text style={[styles.metricLabel, rtlText, { color: colors.textMuted }]}>
         {label}
       </Text>
       <Text style={[styles.metricValue, rtlText, { color: warn ? colors.danger : colors.text }]} numberOfLines={1}>
@@ -711,10 +711,11 @@ const styles = StyleSheet.create({
   dotRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotLabel: { color: 'rgba(255,255,255,0.86)', fontSize: 12, fontFamily: 'Cairo_600SemiBold' },
-  metrics: { gap: 8 },
+  metrics: { gap: 8, flexWrap: 'wrap', alignItems: 'stretch' },
   metric: {
-    flex: 1,
-    minWidth: 0,
+    flexGrow: 1,
+    flexBasis: '30%',
+    minWidth: 108,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 12,

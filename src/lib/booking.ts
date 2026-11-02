@@ -1,7 +1,7 @@
 import { supabase } from '@/src/lib/supabase';
 import type { Booking, BookingStatus } from '@/src/types/database';
 
-export const MAX_OCCUPANTS = 4;
+export const MAX_OCCUPANTS = 5;
 export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
 
 /** Stable codes from supabase/booking-student-gates.sql */
@@ -33,8 +33,12 @@ export function bookingGateCode(error: unknown): BookingGateCode | null {
   return null;
 }
 
-export const PAYMENT_CHOICES = ['cash', 'visa'] as const;
+export const PAYMENT_CHOICES = ['cash', 'visa', 'apple_pay', 'jawwal_pay', 'debit'] as const;
 export type PaymentChoice = (typeof PAYMENT_CHOICES)[number];
+
+export function isCardPayment(method?: string | null) {
+  return method === 'visa' || method === 'pay_now' || method === 'apple_pay' || method === 'jawwal_pay' || method === 'debit';
+}
 
 export function maxOccupants(_rooms?: number | null) {
   return MAX_OCCUPANTS;
@@ -46,19 +50,24 @@ export function occupantChoices(rooms?: number | null) {
 }
 
 export function paymentI18nKey(method?: string | null) {
-  if (method === 'pay_now') return 'payment.visa';
-  if (method === 'pay_later' || method === 'check') return 'payment.cash';
-  if (method === 'visa') return 'payment.visa';
+  if (method === 'pay_now' || method === 'visa') return 'payment.visa';
+  if (method === 'apple_pay') return 'payment.apple_pay';
+  if (method === 'jawwal_pay') return 'payment.jawwal_pay';
+  if (method === 'debit') return 'payment.debit';
+  if (method === 'pay_later' || method === 'check' || method === 'cash') return 'payment.cash';
   return 'payment.cash';
 }
 
 export function paymentHintKey(method?: string | null) {
-  if (method === 'visa' || method === 'pay_now') return 'payment.visaHint';
+  if (method === 'apple_pay') return 'payment.applePayHint';
+  if (method === 'jawwal_pay') return 'payment.jawwalPayHint';
+  if (method === 'debit') return 'payment.debitHint';
+  if (isCardPayment(method)) return 'payment.visaHint';
   return 'payment.cashHint';
 }
 
-export function paymentBucket(method?: string | null): PaymentChoice {
-  if (method === 'visa' || method === 'pay_now') return 'visa';
+export function paymentBucket(method?: string | null): 'cash' | 'visa' {
+  if (isCardPayment(method)) return 'visa';
   return 'cash';
 }
 

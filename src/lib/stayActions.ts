@@ -3,7 +3,7 @@ import type { Apartment, Booking } from '@/src/types/database';
 
 import { extendedStayPatch } from '@/src/lib/booking';
 import { hideListingConversation } from '@/src/lib/chat';
-import { formatIls, formatStayRange, localizedTitle } from '@/src/lib/format';
+import { formatIls, formatStayRange, localizedTitle, peopleCountLabel } from '@/src/lib/format';
 import { supabase } from '@/src/lib/supabase';
 
 export function bookingCopyText(booking: Booking, t: TFunction, lang: string) {
@@ -20,7 +20,7 @@ export function bookingCopyText(booking: Booking, t: TFunction, lang: string) {
     })`,
     `${t('booking.rent')}: ${formatIls(Number(booking.rent_amount), lang)}`,
     `${t('booking.occupants')}: ${
-      booking.occupants === 1 ? t('booking.onePerson') : t('booking.people', { count: booking.occupants })
+      peopleCountLabel(booking.occupants, t)
     }`,
     `${t('booking.statusFilter')}: ${t(`bookingStatus.${booking.status}`)}`,
   ]

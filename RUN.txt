@@ -1,7 +1,7 @@
 Sakanat — run commands (Windows PowerShell)
 ==========================================
 Project folder: C:\Users\2026\Desktop\sakanat
-Expo SDK 57 — use Expo Go on your phone.
+Expo SDK 58 — use Expo Go on your phone.
 
 ------------------------------------------------
 1) ONE-TIME SETUP

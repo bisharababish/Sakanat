@@ -6,7 +6,6 @@ import { BlockedUsersCard } from '@/components/profile/BlockedUsersCard';
 import { UserDataExport } from '@/components/profile/UserDataExport';
 import { MfaSetup } from '@/components/auth/MfaSetup';
 import { PasswordChecks } from '@/components/auth/PasswordChecks';
-import { SessionSecurity } from '@/components/auth/SessionSecurity';
 import { SectionHead } from '@/components/profile/SectionHead';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -178,7 +177,6 @@ export function ProfileSecurity({ mfaRequired, onDelete, deleting }: Props) {
         required={mfaRequired}
         requiredRole={profile?.role === 'owner' ? 'owner' : 'admin'}
       />
-      {profile?.id ? <SessionSecurity userId={profile.id} /> : null}
       <Card compact>
         <SectionHead compact icon="key-outline" title={t('profile.recoveryTitle')} />
         <Text style={[styles.hint, rtlText, { color: colors.textMuted }]}>{t('profile.recoveryHint')}</Text>

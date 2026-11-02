@@ -16,7 +16,6 @@ import type { Apartment } from '@/src/types/database';
 
 function issueLabel(issue: ListingQualityIssue, t: (key: string, vars?: Record<string, unknown>) => string) {
   if (issue === 'photos') return t('owner.qualityPhotos', { count: LISTING_MIN_PHOTOS });
-  if (issue === 'description') return t('owner.qualityDescription');
   if (issue === 'amenities') return t('owner.qualityAmenities');
   if (issue === 'campus') return t('owner.qualityCampus');
   if (issue === 'place') return t('owner.qualityPlace');
@@ -49,11 +48,6 @@ export function ListingQualityChecklist({ apartment }: { apartment: Apartment })
       key: 'photos',
       ok: !issues.includes('photos'),
       label: t('admin.checkPhotos', { count: LISTING_MIN_PHOTOS, have: apartment.photos?.length ?? 0 }),
-    },
-    {
-      key: 'description',
-      ok: !issues.includes('description'),
-      label: t('admin.checkDescription'),
     },
     {
       key: 'amenities',

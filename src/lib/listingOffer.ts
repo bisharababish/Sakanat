@@ -144,7 +144,13 @@ export function offerFacts(amenities: string[] | null | undefined, t: TFunction)
   if (offer.housing) lines.push({ icon: 'home-outline', text: t(`offer.housing.${offer.housing}`) });
   if (offer.availableFrom) lines.push({ icon: 'calendar-outline', text: t('offer.available', { date: offer.availableFrom }) });
   if (offer.minStay) lines.push({ icon: 'time-outline', text: t('offer.minStay', { count: offer.minStay }) });
-  if (offer.occupants) lines.push({ icon: 'people-outline', text: t('offer.occupants', { count: offer.occupants }) });
+  if (offer.occupants) {
+    const count = Number(offer.occupants);
+    lines.push({
+      icon: 'people-outline',
+      text: count === 2 ? t('offer.occupantsTwo') : t('offer.occupants', { count: offer.occupants }),
+    });
+  }
   if (offer.deposit) lines.push({ icon: 'cash-outline', text: t('offer.deposit', { amount: offer.deposit }) });
   const bills = [
     offer.water ? t('offer.bill', { name: t('offer.water'), mode: t(`offer.billMode.${offer.water}`) }) : '',

@@ -871,6 +871,7 @@ export default function SearchScreen() {
                     { value: '1', label: t('offer.minStay', { count: '1' }) },
                     { value: '3', label: t('offer.minStay', { count: '3' }) },
                     { value: '6', label: t('offer.minStay', { count: '6' }) },
+                    { value: '9', label: t('offer.minStay', { count: '9' }) },
                     { value: '12', label: t('offer.minStay', { count: '12' }) },
                   ]}
                   onChange={setMinStay}

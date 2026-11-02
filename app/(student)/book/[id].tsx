@@ -17,6 +17,7 @@ import { useLiveReload } from '@/src/hooks/useLiveReload';
 import { useAuth } from '@/src/lib/auth';
 import {
   bookingGateCode,
+  isCardPayment,
   loadActiveStay,
   loadOccupiedStays,
   listingOccupiedStay,
@@ -30,7 +31,7 @@ import {
 } from '@/src/lib/booking';
 import { openListingChat } from '@/src/lib/chat';
 import { DEFAULT_COMMISSION_PERCENT, commissionAmount, loadCommissionPercent } from '@/src/lib/commission';
-import { formatBookingDate, formatIls, localizedName, localizedTitle } from '@/src/lib/format';
+import { formatBookingDate, formatIls, localizedName, localizedTitle, peopleCountLabel } from '@/src/lib/format';
 import { alert } from '@/src/lib/notice';
 import { notifyUser } from '@/src/lib/push';
 import { trackEvent } from '@/src/lib/analytics';
@@ -41,7 +42,7 @@ import { radius, spacing } from '@/src/theme/colors';
 import { useColors } from '@/src/theme/ThemeProvider';
 import type { Apartment, Booking, PaymentMethod } from '@/src/types/database';
 
-const MONTHS = [1, 2, 3, 4, 6, 12];
+const MONTHS = [1, 2, 3, 4, 6, 9, 12];
 const BOOK_STEPS = ['stay', 'people', 'pay'] as const;
 type BookStep = (typeof BOOK_STEPS)[number];
 
@@ -98,6 +99,7 @@ export default function BookScreen() {
   const [occupiedStays, setOccupiedStays] = useState<OccupiedStay[]>([]);
   const [commissionPercent, setCommissionPercent] = useState(DEFAULT_COMMISSION_PERCENT);
   const [viewingPhoto, setViewingPhoto] = useState(false);
+  const [ownerVisaLast4, setOwnerVisaLast4] = useState('');
   const prefsApplied = useRef(false);
 
   useEffect(() => {
@@ -107,6 +109,23 @@ export default function BookScreen() {
     if (profile.pref_occupants) setOccupants(profile.pref_occupants);
     if (profile.pref_lease_months) setMonths(profile.pref_lease_months);
   }, [profile]);
+
+  useEffect(() => {
+    const ownerId = apartment?.owner_id;
+    if (!ownerId) return;
+    let alive = true;
+    void supabase
+      .from('profiles')
+      .select('payout_visa_last4')
+      .eq('id', ownerId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive) setOwnerVisaLast4(data?.payout_visa_last4 ?? '');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [apartment?.owner_id]);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -249,7 +268,7 @@ export default function BookScreen() {
           profile.id,
         );
 
-        const visa = method === 'visa' || method === 'pay_now';
+        const visa = isCardPayment(method);
         alert(t('booking.success'), visa ? t('booking.successVisa') : t('booking.successBody'), [
           {
             text: t('booking.messageOwner'),
@@ -465,6 +484,7 @@ export default function BookScreen() {
 
       {canSubmit ? (
         <>
+          <Text style={[styles.contactNote, rtlText, { color: colors.danger }]}>{t('booking.contactFirst')}</Text>
           <Text style={[styles.stepHint, rtlText, { color: colors.textMuted }]}>
             {t('booking.stepOf', { step: stepIndex + 1, total: BOOK_STEPS.length })}
           </Text>
@@ -514,7 +534,7 @@ export default function BookScreen() {
                 onChange={(next) => setOccupants(Number(next))}
                 items={people.map((value) => ({
                   value: String(value),
-                  label: value === 1 ? t('booking.onePerson') : t('booking.people', { count: value }),
+                  label: peopleCountLabel(value, t),
                 }))}
               />
             </Card>
@@ -533,6 +553,13 @@ export default function BookScreen() {
                   }))}
                 />
                 <Text style={[styles.hint, rtlText, { color: colors.textMuted }]}>{t(paymentHintKey(method))}</Text>
+                {isCardPayment(method) ? (
+                  <Text style={[styles.hint, rtlText, { color: colors.text }]}>
+                    {ownerVisaLast4
+                      ? t('payment.ownerVisaPay', { last4: ownerVisaLast4 })
+                      : t('payment.ownerVisaMissing')}
+                  </Text>
+                ) : null}
                 <Text style={[styles.note, rtlText, { color: colors.textMuted }]}>{t('payment.simulated')}</Text>
               </Card>
               <Card>
@@ -551,7 +578,7 @@ export default function BookScreen() {
                 />
                 <SummaryRow
                   label={t('booking.occupants')}
-                  value={headcount === 1 ? t('booking.onePerson') : t('booking.people', { count: headcount })}
+                  value={peopleCountLabel(headcount, t)}
                 />
                 <View style={[styles.totalBar, { backgroundColor: colors.primarySoft }, row]}>
                   <Text style={[styles.totalLabel, rowCopy, { color: colors.primary }]}>{t('booking.totalDue')}</Text>
@@ -607,6 +634,7 @@ const styles = StyleSheet.create({
   label: { fontWeight: '800', fontFamily: 'Cairo_700Bold' },
   note: { fontSize: 13, fontFamily: 'Cairo_400Regular' },
   hint: { fontSize: 13, fontFamily: 'Cairo_400Regular', lineHeight: 20, marginTop: -4 },
+  contactNote: { fontSize: 14, lineHeight: 22, fontFamily: 'Cairo_700Bold' },
   summaryRow: { alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   summaryLabel: { flex: 1, minWidth: 0, fontSize: 14, fontFamily: 'Cairo_400Regular' },
   summaryValue: { flexShrink: 0, fontSize: 14, fontWeight: '700', fontFamily: 'Cairo_700Bold' },

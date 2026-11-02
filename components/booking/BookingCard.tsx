@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useLayout } from '@/src/hooks/useLayout';
 import { paymentI18nKey } from '@/src/lib/booking';
-import { bookingStatusLabel, bookingTone, formatBookingDate, formatIls, localizedName, localizedTitle } from '@/src/lib/format';
+import { bookingStatusLabel, bookingTone, formatBookingDate, formatIls, localizedName, localizedTitle, peopleCountLabel } from '@/src/lib/format';
 import { elevation, radius } from '@/src/theme/colors';
 import { useColors } from '@/src/theme/ThemeProvider';
 import type { Booking } from '@/src/types/database';
@@ -59,7 +59,7 @@ export function BookingCard({
   const people = booking.occupants ?? 1;
   const copy = { textAlign, writingDirection };
   const facts = [
-    people === 1 ? t('booking.onePerson') : t('booking.people', { count: people }),
+    peopleCountLabel(people, t),
     `${formatBookingDate(booking.start_date, i18n.language)} · ${monthsLabel}`,
     extra,
   ]

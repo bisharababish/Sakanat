@@ -19,7 +19,7 @@ import { useLayout } from '@/src/hooks/useLayout';
 import { useLiveReload } from '@/src/hooks/useLiveReload';
 import { useToday } from '@/src/hooks/useToday';
 import { majorLabel } from '@/src/data/majors';
-import { ageLabel, formatIls, localizedName, localizedTitle } from '@/src/lib/format';
+import { ageLabel, formatIls, localizedName, localizedTitle, studyYearLabel } from '@/src/lib/format';
 import { seekerIcon, seekerRoleLabel } from '@/src/lib/seeker';
 import { alert } from '@/src/lib/notice';
 import { BOOKING_PAGE_SIZE, paginate } from '@/src/lib/page';
@@ -227,8 +227,7 @@ export default function AdminBookings() {
           university,
           `${t('admin.commission')}: ${formatIls(Number(booking.commission_amount), lang)}`,
         ].filter(Boolean);
-        const yearKey = student?.study_year;
-        const yearLabel = yearKey && /^[1-6]$/.test(yearKey) ? t(`profile.year${yearKey}` as 'profile.year1') : '';
+        const yearLabel = studyYearLabel(student?.study_year, t);
         const details = [
           student?.major ? majorLabel(student.major, i18n.language) : '',
           student?.degree_level === 'bachelor'

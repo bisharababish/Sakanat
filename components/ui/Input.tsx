@@ -39,6 +39,7 @@ type Props = {
   textContentType?: TextInputProps['textContentType'];
   inputRef?: Ref<TextInput>;
   onLayout?: (event: LayoutChangeEvent) => void;
+  onBlur?: () => void;
 };
 
 export function Input({
@@ -63,6 +64,7 @@ export function Input({
   textContentType,
   inputRef,
   onLayout,
+  onBlur,
 }: Props) {
   const { t } = useTranslation();
   const layout = useLayout();
@@ -101,11 +103,12 @@ export function Input({
           selection={selectTextOnFocus ? undefined : caret.selection}
           onPressIn={selectTextOnFocus ? undefined : caret.onPressIn}
           onSelectionChange={selectTextOnFocus ? undefined : caret.onSelectionChange}
+          onBlur={onBlur}
           textAlign={inputAlign}
           style={[
             styles.input,
-            soft ? styles.soft : null,
-            compact ? styles.inputCompact : null,
+            !wrap && soft ? styles.soft : null,
+            !wrap && compact ? styles.inputCompact : null,
             {
               writingDirection,
               backgroundColor: soft ? colors.surfaceMuted : colors.surface,
@@ -142,13 +145,12 @@ const styles = StyleSheet.create({
   wrap: { gap: 6, maxWidth: '100%' },
   wrapCompact: { gap: 4 },
   field: { maxWidth: '100%' },
-  wrapValue: { height: undefined, minHeight: 52, paddingVertical: 10, fontSize: 14, textAlignVertical: 'center' },
+  wrapValue: { minHeight: 72, paddingVertical: 10, fontSize: 15, textAlignVertical: 'top' },
   wrapValueCompact: {
-    height: undefined,
-    minHeight: 40,
+    minHeight: 64,
     paddingVertical: 8,
-    fontSize: 13,
-    textAlignVertical: 'center',
+    fontSize: 14,
+    textAlignVertical: 'top',
   },
   ltr: { direction: 'ltr' },
   label: { fontWeight: '700', fontSize: 14, fontFamily: 'Cairo_700Bold' },

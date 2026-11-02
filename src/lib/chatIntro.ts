@@ -1,20 +1,12 @@
 import type { TFunction } from 'i18next';
 
 import { majorLabel } from '@/src/data/majors';
-import { formatIls, localizedName, localizedTitle } from '@/src/lib/format';
+import { formatIls, localizedName, localizedTitle, studyYearLabel } from '@/src/lib/format';
 import { listingPlaceLine } from '@/src/lib/listingPlace';
 import { MESSAGE_MAX } from '@/src/lib/limits';
 import { displayName } from '@/src/lib/name';
 import { seekerRoleLabel } from '@/src/lib/seeker';
 import type { Apartment, Profile } from '@/src/types/database';
-
-function studyYearLabel(value: string | null | undefined, t: TFunction) {
-  const year = String(value ?? '').trim();
-  if (!year) return '';
-  const key = `profile.year${year}`;
-  const label = t(key);
-  return label === key ? '' : label;
-}
 
 function degreeLabel(value: string | null | undefined, t: TFunction) {
   if (value === 'bachelor') return t('profile.bachelor');

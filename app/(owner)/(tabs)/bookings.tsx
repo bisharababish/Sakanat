@@ -28,7 +28,7 @@ import { useAuth } from '@/src/lib/auth';
 import { bookingGateCode, currentOwnerStays, hasConfirmedOverlap, overlappingBookings, paymentI18nKey } from '@/src/lib/booking';
 import { openConversation, sendMessage } from '@/src/lib/chat';
 import { majorLabel } from '@/src/data/majors';
-import { ageLabel, bookingStatusLabel, bookingTone, formatIls, formatStayRange, localizedName, localizedPair, localizedTitle } from '@/src/lib/format';
+import { ageLabel, bookingStatusLabel, bookingTone, formatIls, formatStayRange, localizedName, localizedPair, localizedTitle, studyYearLabel } from '@/src/lib/format';
 import { buildingKey, listingPlaceLine, uniqueBuildings } from '@/src/lib/listingPlace';
 import { listingHasCheckIn, loadCheckInSentIds, markCheckInSent, stayCheckInChatBody } from '@/src/lib/listingStay';
 import { seekerExtraIcon, seekerMessageKey, seekerRoleLabel } from '@/src/lib/seeker';
@@ -328,13 +328,19 @@ export default function OwnerBookings() {
 
   const sendCheckIn = async (booking: Booking, force = false) => {
     if (!profile || !booking.apartments || !booking.student_id) return;
-    if (!listingHasCheckIn(booking.apartments)) {
+    const { data: fresh } = await supabase
+      .from('apartments')
+      .select('id, house_rules_ar, house_rules_en, check_in_notes_ar, check_in_notes_en, building_name, floor, unit_number')
+      .eq('id', booking.apartment_id)
+      .maybeSingle();
+    const listing = fresh ? { ...booking.apartments, ...fresh } : booking.apartments;
+    if (!listingHasCheckIn(listing)) {
       alert(t('owner.checkInMissing'), undefined, [
         { text: t('common.cancel'), style: 'cancel' },
         {
           text: t('common.edit'),
           onPress: () =>
-            router.push({ pathname: '/(owner)/listing/[id]', params: { id: booking.apartments!.id } }),
+            router.push({ pathname: '/(owner)/listing/[id]', params: { id: listing.id } }),
         },
       ]);
       return;
@@ -346,12 +352,15 @@ export default function OwnerBookings() {
       ]);
       return;
     }
-    const body = stayCheckInChatBody(booking.apartments, t, i18n.language);
-    if (!body) return;
+    const body = stayCheckInChatBody(listing, t, i18n.language);
+    if (!body) {
+      alert(t('owner.checkInMissing'));
+      return;
+    }
     setBusyId(booking.id);
     setBusyKind('checkin');
     try {
-      const conversationId = await openConversation(booking.apartments as Apartment, booking.student_id);
+      const conversationId = await openConversation(listing as Apartment, booking.student_id);
       await sendMessage(conversationId, profile.id, body);
       await markCheckInSent(booking.id);
       setCheckInSent((prev) => new Set(prev).add(booking.id));
@@ -465,8 +474,7 @@ export default function OwnerBookings() {
           ageLabel(booking.profiles?.date_of_birth, t, today),
           seekerRoleLabel(role, t),
         ].filter(Boolean);
-        const yearKey = booking.profiles?.study_year;
-        const yearLabel = yearKey && /^[1-6]$/.test(yearKey) ? t(`profile.year${yearKey}` as 'profile.year1') : '';
+        const yearLabel = studyYearLabel(booking.profiles?.study_year, t);
         const details = [
           booking.profiles?.major ? majorLabel(booking.profiles.major, i18n.language) : '',
           booking.profiles?.degree_level === 'bachelor'
@@ -691,17 +699,16 @@ export default function OwnerBookings() {
                     <Button title={t('booking.extendStay')} variant="secondary" compact pill onPress={() => extendStay(booking)} />
                   </>
                 ) : null}
+                {booking.status === 'pending' || booking.status === 'confirmed' ? (
+                  <Button
+                    title={checkInSent.has(booking.id) ? t('owner.checkInSent') : t('owner.sendCheckIn')}
+                    variant={checkInSent.has(booking.id) ? 'ghost' : 'secondary'}
+                    pill
+                    loading={busyId === booking.id && busyKind === 'checkin'}
+                    onPress={() => void sendCheckIn(booking)}
+                  />
+                ) : null}
                 <View style={[styles.contact, row]}>
-                  {booking.status === 'pending' || booking.status === 'confirmed' ? (
-                    <Button
-                      title={checkInSent.has(booking.id) ? t('owner.checkInSent') : t('owner.sendCheckIn')}
-                      variant={checkInSent.has(booking.id) ? 'ghost' : 'secondary'}
-                      compact
-                      pill
-                      loading={busyId === booking.id && busyKind === 'checkin'}
-                      onPress={() => void sendCheckIn(booking)}
-                    />
-                  ) : null}
                   <Button
                     title={t(seekerMessageKey(role))}
                     variant="secondary"

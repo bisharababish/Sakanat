@@ -150,6 +150,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: 'Cairo_700Bold',
     fontSize: 11,
+    lineHeight: 18,
     fontWeight: '700',
     marginTop: 2,
     marginBottom: 2,

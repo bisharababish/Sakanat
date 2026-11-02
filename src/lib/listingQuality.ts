@@ -1,7 +1,6 @@
 /** Listing quality rules for owner publish / admin review. */
 export const LISTING_MIN_PHOTOS = 3;
 export const LISTING_MAX_PHOTOS = 10;
-export const LISTING_MIN_DESC = 40;
 export const LISTING_MIN_AMENITIES = 1;
 
 export type ListingQualityInput = {
@@ -22,7 +21,6 @@ export type ListingQualityInput = {
 
 export type ListingQualityIssue =
   | 'photos'
-  | 'description'
   | 'amenities'
   | 'title'
   | 'city'
@@ -37,8 +35,6 @@ export function listingQualityIssues(input: ListingQualityInput): ListingQuality
   const price = Number(input.price);
   if (!Number.isFinite(price) || price <= 0) issues.push('price');
   if ((input.photos?.length ?? 0) < LISTING_MIN_PHOTOS) issues.push('photos');
-  const desc = (input.descriptionAr || input.descriptionEn || '').trim();
-  if (desc.length < LISTING_MIN_DESC) issues.push('description');
   if ((input.amenities?.length ?? 0) < LISTING_MIN_AMENITIES) issues.push('amenities');
   if (input.universityId && (input.campusKm === '' || input.campusKm == null || Number.isNaN(Number(input.campusKm)))) {
     issues.push('campus');
