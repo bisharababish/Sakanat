@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>شروط الاستخدام — مطرح | Terms of use — Matra7</title>
+    <link rel="icon" href="/assets/logo.jpeg" />
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      body.legal { background: #f4f6f4; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: #1d2b25; }
+      .legal-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+      .legal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+      .legal-head img { height: 44px; background: #1D4835; border-radius: 10px; padding: 6px 10px; }
+      .lang-switch button { border: 1px solid #1D4835; background: #fff; color: #1D4835; border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; }
+      .lang-switch button.on { background: #1D4835; color: #fff; }
+      article { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.06); line-height: 1.85; }
+      article h1 { margin-top: 0; color: #1D4835; font-size: 26px; }
+      article[lang="en"] { direction: ltr; text-align: left; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="legal">
+    <div class="legal-wrap">
+      <header class="legal-head">
+        <img src="/assets/logo-mark.png" alt="Matra7" />
+        <div class="lang-switch">
+          <button type="button" data-lang="ar" class="on">العربية</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </header>
+      <article lang="ar" dir="rtl">
+        <h1>شروط الاستخدام</h1>
+        <p>باستخدامك للتطبيق فإنك توافق على هذه الشروط (الإصدار 1).</p>
+        <p>التطبيق سوق يربط الباحثين عن سكن بملاك الشقق في فلسطين، والطلاب هم الجمهور الأساسي. والحجز داخل التطبيق طلب يُرسل إلى المالك، وليس عقد إيجار بذاته، ولسنا طرفاً في أي عقد إيجار توقّعه لاحقاً.</p>
+        <p>على الطالب استخدام بريد جامعي صحيح. ويمكن للمستأجر استخدام أي بريد صالح. وحسابات الملاك ينشئها المدير. ويجب أن تكون الإعلانات صادقة. وقد نخفي أو نرفض أو نحذف إعلاناً ونعلّق حساباً يخالف القواعد أو يعرّض الآخرين للخطر.</p>
+        <p>صور الهوية والبطاقة الجامعية للتحقق. ويظهر للمالك صور الهوية بعد تأكيد الإقامة. والمحادثة خاصة بطرفي محادثة ذلك الإعلان.</p>
+        <p>يمكنك الدفع إلكترونياً داخل التطبيق عبر مزوّد دفع مرخّص، أو تسوية النقد مع المالك خارج التطبيق.</p>
+        <p>استخدم التطبيق بحسن نية، ولا تضايق المستخدمين أو ترسل بريداً مزعجاً أو تنتحل صفة غيرك. وللدعم أو إغلاق الحساب من الملف الشخصي → الأمان راسل <a class="support-email" href="#">—</a>.</p>
+        <p>آخر تحديث: ديسمبر 2026.</p>
+      </article>
+      <article lang="en" dir="ltr" hidden>
+        <h1>Terms of use</h1>
+        <p>By using the app you agree to these terms (version 1).</p>
+        <p>The app is a marketplace that connects people looking for housing with apartment owners in Palestine, with students as the main audience. A booking in the app is a request to the owner; it is not by itself a legal lease, and we are not a party to any rent contract you later sign.</p>
+        <p>Students must use a valid university email. Renters (workers, families, and others) may use any valid email. Owner accounts are created by the admin. Listings must be truthful. We may hide, reject, or remove listings and suspend accounts that break the rules or put others at risk.</p>
+        <p>National ID and student-card images are for verification. Owners see ID photos after a stay is confirmed. Chat is private to the two sides of a listing conversation.</p>
+        <p>You can pay online in the app through our licensed payment provider, or settle cash with the owner outside the app.</p>
+        <p>Use the app in good faith. Do not harass, spam, or impersonate other users. Contact <a class="support-email" href="#">—</a> for support or close your account from Profile → Security.</p>
+        <p>Last updated: December 2026.</p>
+      </article>
+    </div>
+    <script src="/config.js"></script>
+    <script>
+      (function () {
+        var email = (window.MATRA7 && window.MATRA7.supportEmail) || '';
+        document.querySelectorAll('.support-email').forEach(function (a) {
+          a.textContent = email || 'support';
+          if (email) a.href = 'mailto:' + email;
+        });
+        function show(lang) {
+          document.querySelectorAll('article').forEach(function (el) { el.hidden = el.lang !== lang; });
+          document.querySelectorAll('.lang-switch button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        }
+        document.querySelectorAll('.lang-switch button').forEach(function (b) {
+          b.addEventListener('click', function () { show(b.dataset.lang); });
+        });
+        var q = new URLSearchParams(location.search).get('lang');
+        if (q === 'en' || (!q && (navigator.language || '').indexOf('ar') !== 0)) show('en');
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>سياسة الخصوصية — مطرح | Privacy policy — Matra7</title>
+    <link rel="icon" href="/assets/logo.jpeg" />
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      body.legal { background: #f4f6f4; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: #1d2b25; }
+      .legal-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+      .legal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+      .legal-head img { height: 44px; background: #1D4835; border-radius: 10px; padding: 6px 10px; }
+      .lang-switch button { border: 1px solid #1D4835; background: #fff; color: #1D4835; border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; }
+      .lang-switch button.on { background: #1D4835; color: #fff; }
+      article { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.06); line-height: 1.85; }
+      article h1 { margin-top: 0; color: #1D4835; font-size: 26px; }
+      article[lang="en"] { direction: ltr; text-align: left; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="legal">
+    <div class="legal-wrap">
+      <header class="legal-head">
+        <img src="/assets/logo-mark.png" alt="Matra7" />
+        <div class="lang-switch">
+          <button type="button" data-lang="ar" class="on">العربية</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </header>
+      <article lang="ar" dir="rtl">
+        <h1>سياسة الخصوصية</h1>
+        <p>توضح هذه السياسة (الإصدار 1) كيفية استخدام تطبيق «مَطْرَح» لبياناتك.</p>
+        <p>نجمع ما نحتاجه لتشغيل سوق السكن: الاسم، والبريد، والهاتف، وواتساب، والمدينة، والجامعة، وصورة الحساب، وعنوان السكن، ورقم الهوية وصور البطاقات (لمراجعة السلامة)، وجهة اتصال للطوارئ إن سمحت، وتفاصيل الشقق، والحجوزات، ونصوص/صور/صوت المحادثة، وتفضيلات تنبيه البحث، وجلسات الأجهزة، واختيارياً آخر عنوان IP، واختيارياً رمز الإشعارات.</p>
+        <p>تُحفظ البيانات على خوادمنا (Supabase). ولا نبيع بياناتك. ويتم الدفع الإلكتروني بالبطاقات عبر مزوّد دفع مرخّص، ولا نطّلع على أرقام البطاقات ولا نحفظها.</p>
+        <p>نستخدم البيانات لتشغيل حسابك، وإظهار السكن، وإدارة الحجوزات، والمحادثة، والإشعارات الاختيارية، ومراجعة الهوية، والإشراف على الإعلانات، و—إذا أبقيت الإحصاءات مفعّلة—عدّ أحداث داخل التطبيق مثل فتح البحث.</p>
+        <p>يمكنك تصدير بياناتك أو حذف الحساب من الملف الشخصي → الأمان. وللاستفسار عن الخصوصية راسل <a class="support-email" href="#">—</a>.</p>
+        <p>آخر تحديث: ديسمبر 2026.</p>
+      </article>
+      <article lang="en" dir="ltr" hidden>
+        <h1>Privacy policy</h1>
+        <p>This policy (version 1) explains how Matra7 uses your data.</p>
+        <p>We collect what we need to run the marketplace: name, email, phone, WhatsApp, city, university, profile photo, home address, national ID number and card images (for safety review), emergency contact if you share it, listing details, bookings, chat text/photos/voice, search-alert preferences, device session info, an optional last-seen IP, and an optional push-notification token.</p>
+        <p>Data is stored on our servers (Supabase). We do not sell your data. Online card payments are processed by a licensed payment provider. We never see or store card numbers.</p>
+        <p>We use the data to operate your account, show relevant housing, handle bookings, run in-app chat, send optional notifications, review IDs, moderate listings, and — only if you leave analytics on — count anonymous in-app events such as search opens.</p>
+        <p>You can export or delete your account from Profile → Security. To ask a privacy question, email <a class="support-email" href="#">—</a>.</p>
+        <p>Last updated: December 2026.</p>
+      </article>
+    </div>
+    <script src="/config.js"></script>
+    <script>
+      (function () {
+        var email = (window.MATRA7 && window.MATRA7.supportEmail) || '';
+        document.querySelectorAll('.support-email').forEach(function (a) {
+          a.textContent = email || 'support';
+          if (email) a.href = 'mailto:' + email;
+        });
+        function show(lang) {
+          document.querySelectorAll('article').forEach(function (el) { el.hidden = el.lang !== lang; });
+          document.querySelectorAll('.lang-switch button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        }
+        document.querySelectorAll('.lang-switch button').forEach(function (b) {
+          b.addEventListener('click', function () { show(b.dataset.lang); });
+        });
+        var q = new URLSearchParams(location.search).get('lang');
+        if (q === 'en' || (!q && (navigator.language || '').indexOf('ar') !== 0)) show('en');
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>العودة إلى مطرح | Back to Matra7</title>
+    <link rel="icon" href="/assets/logo.jpeg" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body class="bridge">
+    <main class="bridge-card">
+      <img class="logo" src="/assets/logo-mark.png" alt="Matra7" width="160" height="54" />
+      <h1>جارٍ العودة إلى التطبيق…</h1>
+      <p>Returning you to Matra7… If nothing happens, go back to the app — your booking updates automatically once the payment is confirmed.</p>
+      <p><a id="back" href="#">افتح التطبيق | Open the app</a></p>
+    </main>
+    <script>
+      // The payment gateway redirects here after checkout (PAY_CALLBACK_URL).
+      // We forward to the app's deep link so the in-app browser session closes.
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var target = params.get('return') || '';
+        // Only allow the app's own scheme (or Expo Go during development).
+        if (!/^(sakanat|exp|exps):\/\//.test(target)) target = 'sakanat://payment-return';
+        var ref = params.get('reference') || params.get('trxref') || '';
+        var url = target + (target.indexOf('?') === -1 ? '?' : '&') + 'reference=' + encodeURIComponent(ref);
+        document.getElementById('back').href = url;
+        location.replace(url);
+      })();
+    </script>
+  </body>
+</html>
