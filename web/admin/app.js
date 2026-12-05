@@ -2498,7 +2498,7 @@ async function openBookingDetail(id) {
     field(
       'bd_payment_method',
       'Payment method',
-      sel('bd_payment_method', opt(['pay_now', 'pay_later', 'visa', 'cash'], data.payment_method || 'pay_later')),
+      sel('bd_payment_method', opt(['cash', 'online', 'visa', 'pay_now', 'pay_later'], data.payment_method || 'cash')),
     ),
     field('bd_start_date', 'Start date', inp('bd_start_date', data.start_date ? String(data.start_date).slice(0, 10) : '', 'type="date" dir="ltr"')),
     field('bd_months', 'Months', inp('bd_months', data.months, 'type="number" dir="ltr"')),
