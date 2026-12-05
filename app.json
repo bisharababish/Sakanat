@@ -4,17 +4,15 @@
     "slug": "sakanat",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/app-icon.png",
+    "icon": "./assets/images/logo.jpeg",
     "scheme": "sakanat",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "ps.sakanat.app",
       "infoPlist": {
         "CFBundleName": "Matra7",
-        "CFBundleDisplayName": "Matra7",
-        "CFBundleAllowMixedLocalizations": true,
-        "ITSAppUsesNonExemptEncryption": false
+        "CFBundleDisplayName": "Matra7"
       }
     },
     "android": {
@@ -22,26 +20,25 @@
       "label": "Matra7",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#1D4835",
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "monochromeImage": "./assets/images/adaptive-icon-mono.png"
+        "backgroundColor": "#EEF1EF",
+        "foregroundImage": "./assets/images/logo.jpeg"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon-app.png"
+      "favicon": "./assets/images/logo.jpeg"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-logo.png",
-          "imageWidth": 220,
+          "image": "./assets/images/logo.jpeg",
+          "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#1D4835"
+          "backgroundColor": "#EEF1EF"
         }
       ],
       "expo-localization",
@@ -56,16 +53,17 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Matra7 uses your photo library so owners can add apartment photos and you can send photos in chat.",
-          "cameraPermission": "Matra7 uses the camera to take a photo of your ID or to send a photo in chat."
+          "photosPermission": "نحتاج إلى الصور حتى يضيف المالك صور الشقة وترسل صور في المحادثة.",
+          "cameraPermission": "نحتاج إلى الكاميرا لالتقاط صورة وإرسالها في المحادثة."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Matra7 uses your location so you can pick your home address on the map."
+          "locationWhenInUsePermission": "We use your location so you can pick your home address on the map."
         }
       ],
+      "@react-native-community/datetimepicker",
       "expo-font",
       "expo-image",
       "expo-status-bar",
@@ -74,7 +72,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Matra7 uses the microphone to record voice messages in chat.",
+          "microphonePermission": "نحتاج إلى الميكروفون لإرسال رسائل صوتية في المحادثة.",
           "recordAudioAndroid": true
         }
       ],
@@ -83,10 +81,6 @@
     ],
     "experiments": {
       "typedRoutes": true
-    },
-    "locales": {
-      "ar": "./locales/ar.json",
-      "en": "./locales/en.json"
     }
   }
 }
