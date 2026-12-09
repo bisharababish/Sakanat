@@ -1899,6 +1899,7 @@ function resetCatalogForm() {
       field('cat_lat', 'Latitude', inp('cat_lat', '', 'dir="ltr"')),
       field('cat_lng', 'Longitude', inp('cat_lng', '', 'dir="ltr"')),
       field('cat_domains', 'Email domains (comma-separated)', inp('cat_domains', '', 'dir="ltr"'), true),
+      field('cat_commission', 'Commission % (empty = global rate)', inp('cat_commission', '', 'type="number" min="0" max="100" step="0.1" dir="ltr"')),
     ].join('');
   }
 }
@@ -1934,6 +1935,11 @@ function editCatalogUni(item) {
       inp('cat_domains', (item.email_domains || []).join(', '), 'dir="ltr"'),
       true,
     ),
+    field(
+      'cat_commission',
+      'Commission % (empty = global rate)',
+      inp('cat_commission', item.commission_percent ?? '', 'type="number" min="0" max="100" step="0.1" dir="ltr"'),
+    ),
   ].join('');
 }
 
@@ -1965,7 +1971,7 @@ function renderCatalog() {
         .join('') || `<tr><td colspan="4" class="empty">${t('admin.noResults')}</td></tr>`;
   } else {
     document.getElementById('catalogHead').innerHTML =
-      '<tr><th>Name</th><th>City</th><th>Domains</th><th>Actions</th></tr>';
+      '<tr><th>Name</th><th>City</th><th>Domains</th><th>Commission</th><th>Actions</th></tr>';
     let rows = catalog.universities || [];
     if (q) {
       rows = rows.filter((u) =>
@@ -1982,13 +1988,14 @@ function renderCatalog() {
             <td><b>${esc(u.name_en || u.name_ar)}</b><div class="muted">${esc(u.name_ar || '')}</div></td>
             <td>${esc(u.cities?.name_en || u.cities?.name_ar || '—')}</td>
             <td dir="ltr">${esc((u.email_domains || []).join(', ') || '—')}</td>
+            <td dir="ltr">${u.commission_percent == null ? '<span class="muted">Global</span>' : esc(u.commission_percent) + '%'}</td>
             <td><div class="row-actions">
               <button class="btn sm" data-act="cat-edit-uni" data-id="${u.id}">Edit</button>
               <button class="btn sm danger" data-act="cat-del-uni" data-id="${u.id}">Delete</button>
             </div></td>
           </tr>`,
         )
-        .join('') || `<tr><td colspan="4" class="empty">${t('admin.noResults')}</td></tr>`;
+        .join('') || `<tr><td colspan="5" class="empty">${t('admin.noResults')}</td></tr>`;
   }
 
   document.querySelectorAll('#catalogRows [data-act]').forEach((btn) => {
@@ -2077,6 +2084,11 @@ async function saveCatalogForm() {
     } else {
       const city_id = emptyToNull(val('cat_city_id'));
       if (!city_id) throw new Error('City is required');
+      const commissionRaw = (val('cat_commission') || '').trim();
+      const commission_percent = commissionRaw === '' ? null : Number(commissionRaw);
+      if (commission_percent != null && (!Number.isFinite(commission_percent) || commission_percent < 0 || commission_percent > 100)) {
+        throw new Error('Commission must be between 0 and 100 (or empty for the global rate)');
+      }
       const slug = await uniqueSlug('universities', name_en, catalogEdit.id || undefined);
       const row = {
         slug,
@@ -2086,6 +2098,7 @@ async function saveCatalogForm() {
         lat,
         lng,
         email_domains: parseDomains(val('cat_domains') || ''),
+        commission_percent,
       };
       const query = catalogEdit.id
         ? supabase.from('universities').update(row).eq('id', catalogEdit.id)
